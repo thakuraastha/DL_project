@@ -1,0 +1,117 @@
+# ============================================================================
+# विरासत (Virasat) - Git Ignore File
+# ============================================================================
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Environment Variables
+.env
+.env.local
+
+# Logs
+logs/
+*.log
+
+# Models — exclude large trained model files (too large for GitHub)
+models/*.h5
+models/*.keras
+models/*.pb
+models/*.onnx
+models/*.tflite
+!models/.gitkeep
+!models/model_metadata.json
+
+# Checkpoints — exclude large checkpoint files
+checkpoints/*.h5
+checkpoints/*.keras
+checkpoints/*.ckpt
+checkpoints/*.hdf5
+!checkpoints/.gitkeep
+
+# Downloads — always exclude
+downloads/*
+!downloads/.gitkeep
+
+# Logs — exclude log files but keep directory
+logs/*.log
+logs/*.csv
+logs/*.json
+logs/*.png
+!logs/.gitkeep
+
+# Data (large files — dataset images)
+data_collection/dataset/raw/
+data_collection/dataset/clean/
+!data_collection/dataset/.gitkeep
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+*.ipynb
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Frontend
+frontend/node_modules/
+frontend/build/
+frontend/dist/
+frontend/.next/
+frontend/.cache/
+frontend/package-lock.json
+frontend/yarn.lock
+
+# Temporary files
+temp/
+tmp/
+*.tmp
+*.bak
+*.swp
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Cache
+.cache/
+*.cache
+
+# Video downloads
+downloads/
+*.mp4
+*.webm

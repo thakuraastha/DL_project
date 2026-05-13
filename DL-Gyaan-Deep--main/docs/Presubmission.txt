@@ -1,0 +1,305 @@
+================================================================================
+        PRE-SUBMISSION REPORT — DEEP LEARNING END TERM PROJECT
+================================================================================
+
+--------------------------------------------------------------------------------
+1. PROJECT DETAILS
+--------------------------------------------------------------------------------
+
+Project Title:
+BharatDrishti: AI-Based Indian Heritage Recognition and Cultural Context
+Generation using Deep Learning
+
+Team Members:
+  Name                  Roll Number
+  ------------------    ---------------
+  Aman Jain             230C2030133
+  Jhalak Kapila         230C2030137
+  Khushi Hooda          230C2030126
+  Aastha Thakur         230C2030113
+  Harsh Pratap Singh    230C2030079
+
+
+--------------------------------------------------------------------------------
+2. PROBLEM STATEMENT
+--------------------------------------------------------------------------------
+
+a. Clear Description of the Problem
+-------------------------------------
+India has thousands of heritage monuments, forts, temples, and historical sites.
+However, most people — tourists, students, and researchers — have no easy way to
+identify a monument from a photo or video and instantly get its historical
+information. There is no intelligent system that can:
+  - Recognize an Indian heritage monument from an image or video frame
+  - Provide historical context, architectural details, and related sites
+  - Detect signs of structural deterioration by comparing old and new images
+  - Analyze video content (reels/YouTube links) to identify monuments appearing
+    in them
+
+This project builds such a system using Deep Learning.
+
+b. Real-World Relevance
+------------------------
+  - Tourists visiting heritage sites can point their camera and instantly learn
+    about the monument
+  - Students studying Indian history get a visual, interactive learning tool
+  - Archaeological Survey of India (ASI) and conservation bodies can use the
+    deterioration detection feature to monitor monument health over time
+  - Content creators and educators can analyze heritage-related video content
+    automatically
+
+c. Type of Task
+----------------
+  - Image Classification (CNN) — identify monument from image
+  - Object Detection (YOLOv8) — detect monuments in video frames
+  - Image Similarity / Change Detection (Siamese Network) — compare two images
+    of the same monument to detect structural changes over time
+  - Multi-class classification across 12 heritage categories
+
+
+--------------------------------------------------------------------------------
+3. DATASET INFORMATION
+--------------------------------------------------------------------------------
+
+a. Dataset Name and Source
+---------------------------
+  Name    : BharatDrishti Heritage Dataset (IHD-11K) — custom built
+  Sources : Bing Image Search (web scraping), Wikimedia Commons (open API),
+            Wikipedia (open API), manually collected state-wise images
+            covering all Indian states and Union Territories
+
+b. Size and Type of Data
+-------------------------
+  Raw images collected   : 23,816 images
+  After cleaning         : 11,369 unique images
+  Format                 : All .jpg (RGB)
+  Average resolution     : 1165 x 918 pixels
+  Minimum resolution     : 224 x 224 pixels (CNN standard)
+  Total dataset size     : ~3 GB on disk
+
+  Categories (12 main classes):
+    1. Temples                    (1,860 images)
+    2. Forts                      (1,614 images)
+    3. Palaces                    (1,046 images)
+    4. Mughal Architecture        (1,009 images)
+    5. Buddhist and Jain Heritage   (918 images)
+    6. Colonial Heritage            (897 images)
+    7. UNESCO World Heritage        (857 images)
+    8. Archaeological Sites         (490 images)
+    9. Stepwells and Water Heritage (474 images)
+   10. Museums                      (318 images)
+   11. Ghats and Riverfront         (302 images)
+   12. State/Regional Heritage      (684 images)
+
+c. Preprocessing Steps
+-----------------------
+  Step 1 — Collection: Automated scrapers built in Python using requests,
+           BeautifulSoup, and ThreadPoolExecutor for parallel downloads
+  Step 2 — Deduplication: MD5 hash-based duplicate removal (removed 12,807
+           duplicate images from raw data)
+  Step 3 — Quality Filter: Removed all images below 224x224 pixels
+           (removed 23,450 undersized images)
+  Step 4 — Format Standardization: All images converted to .jpg RGB format
+           using Pillow
+  Step 5 — Organization: Images organized into category-wise folders with
+           a metadata CSV (filename, category, hash, width, height)
+  Step 6 — For Training: Images will be resized to 224x224, normalized using
+           ImageNet mean/std, and augmented (random flip, rotation, color jitter)
+
+
+--------------------------------------------------------------------------------
+4. METHODOLOGY / APPROACH
+--------------------------------------------------------------------------------
+
+a. Models Used
+---------------
+  Model 1 — Monument Classifier (CNN)
+    Architecture : EfficientNetB4 with custom classification head
+    Type         : Transfer Learning (pretrained on ImageNet)
+    Task         : Multi-class image classification (12 categories)
+    Input        : 224x224 RGB image
+    Output       : Monument category + confidence score
+
+  Model 2 — Monument Detector (Object Detection)
+    Architecture : YOLOv8 (You Only Look Once, version 8)
+    Type         : Fine-tuned on heritage dataset
+    Task         : Detect and localize monuments in video frames
+    Input        : Video frames extracted from YouTube/reel links
+    Output       : Bounding boxes + monument labels + confidence
+
+  Model 3 — Deterioration Detector (Change Detection)
+    Architecture : Siamese Convolutional Network
+    Type         : Two-branch CNN sharing weights
+    Task         : Compare reference image vs current image of same monument
+    Input        : Two images of the same monument (old vs new)
+    Output       : Similarity score + difference heatmap showing changed regions
+
+b. Basic Architecture Overview
+--------------------------------
+
+  [Image Upload]
+       |
+       v
+  [EfficientNetB4 Backbone]  ← pretrained ImageNet weights
+       |
+  [Global Average Pooling]
+       |
+  [Dense 512 → ReLU → Dropout 0.3]
+       |
+  [Dense 12 → Softmax]
+       |
+  [Monument Category + Historical Info]
+
+  [Video/Reel Link]
+       |
+  [yt-dlp frame extraction]
+       |
+  [YOLOv8 Detection per frame]
+       |
+  [Monument labels + timestamps]
+
+  [Two Monument Images]
+       |
+  [Shared CNN Encoder (both branches)]
+       |
+  [Feature vectors → L1 Distance]
+       |
+  [Similarity Score + Heatmap]
+
+c. Tools and Frameworks
+------------------------
+  Language      : Python 3.10+
+  DL Framework  : PyTorch + torchvision
+  Detection     : Ultralytics YOLOv8
+  Image Process : Pillow, OpenCV
+  Data Handling : Pandas, NumPy
+  Web App       : Streamlit
+  Video Extract : yt-dlp
+  Visualization : Matplotlib, Seaborn
+  Version Ctrl  : Git + GitHub
+
+
+--------------------------------------------------------------------------------
+5. PROGRESS SO FAR
+--------------------------------------------------------------------------------
+
+a. Work Completed
+------------------
+  [DONE] Custom dataset built from scratch — 11,369 clean labeled images
+  [DONE] Automated data collection pipeline (4 scrapers, parallel downloads)
+  [DONE] Data cleaning pipeline (dedup, quality filter, format standardization)
+  [DONE] Dataset analysis and statistics (resolution, category distribution)
+  [DONE] Category structure finalized (12 main classes)
+  [DONE] Metadata CSV with full dataset card
+  [IN PROGRESS] Model training — EfficientNetB4 classifier
+  [PLANNED] YOLOv8 fine-tuning
+  [PLANNED] Siamese network for deterioration detection
+  [PLANNED] Streamlit web application
+
+b. Implementation Status
+-------------------------
+  Data Collection   : 100% complete
+  Data Preprocessing: 100% complete
+  Model Training    : 20% (setup done, training in progress)
+  Web Application   : 0% (starts after model training)
+  Integration       : 0%
+
+c. Initial Outputs
+-------------------
+  - Dataset of 11,369 images across 12 categories successfully created
+  - Category distribution verified — Temples (1860), Forts (1614) are
+    the largest classes
+  - All images confirmed to be minimum 224x224px, RGB .jpg format
+  - Metadata CSV generated with filename, category, dimensions for all images
+  - Data pipeline scripts tested and verified working
+
+d. Challenges Faced
+--------------------
+  Challenge 1: Most free image APIs (Flickr, Pixabay, Unsplash) blocked
+               Python requests — solved by using Bing scraping + Wikimedia
+               open API which have no key requirement
+
+  Challenge 2: 51% of raw images were below 224x224px (thumbnail-sized) —
+               solved by strict quality filter in cleaning pipeline
+
+  Challenge 3: Same image appeared in multiple Wikimedia categories causing
+               duplicates — solved by MD5 hash-based global deduplication
+
+  Challenge 4: DuckDuckGo image API returned HTTP 403 — replaced with
+               Bing scraper which works reliably
+
+  Challenge 5: Dataset imbalance — Temples and Forts have 1800+ images
+               while some categories have under 100 — will handle with
+               class weights during training
+
+
+--------------------------------------------------------------------------------
+6. RESULTS / OBSERVATIONS
+--------------------------------------------------------------------------------
+
+Dataset Statistics (Confirmed):
+  Total clean images     : 11,369
+  Duplicate rate in raw  : 4.1% (very low — good data quality)
+  Corrupt images         : 6 (negligible)
+  Average resolution     : 1165 x 918 px
+  Resolution distribution:
+    > 63.9% medium quality (0.5–2 MP) — suitable for CNN training
+    > 25.4% small (0.1–0.5 MP) — usable with augmentation
+    >  7.0% good quality (2–8 MP)
+    >  2.0% high resolution (>8 MP)
+
+Category Coverage:
+  12 categories with 100+ images each — sufficient for transfer learning
+  All major Indian heritage types covered:
+  UNESCO sites, Forts, Temples, Palaces, Mughal, Buddhist/Jain,
+  Colonial, Archaeological, Stepwells, Museums, Ghats, Regional
+
+Model Training (In Progress):
+  - EfficientNetB4 loaded with ImageNet pretrained weights
+  - Custom head added for 12-class classification
+  - Training on 80% data, validation on 20%
+  - Expected accuracy: 82–88% based on similar domain datasets
+
+Note: Full training results, accuracy curves, and confusion matrix will be
+presented in the final submission.
+
+
+--------------------------------------------------------------------------------
+7. FUTURE PLAN
+--------------------------------------------------------------------------------
+
+a. Next Steps (Remaining 10 Days)
+-----------------------------------
+  Day 1-2  : Complete EfficientNetB4 training, evaluate on validation set
+  Day 3-4  : Fine-tune YOLOv8 on heritage dataset for object detection
+  Day 5    : Build Siamese network for deterioration detection
+  Day 6    : Integrate all three models into unified inference pipeline
+  Day 7-8  : Build Streamlit web application with all features:
+               - Image upload → monument recognition
+               - YouTube/reel link → video frame analysis
+               - Deterioration comparison tool
+               - Heritage information panel
+  Day 9    : End-to-end testing, bug fixing, performance optimization
+  Day 10   : Final demo preparation, documentation, presentation
+
+b. Planned Improvements
+------------------------
+  1. Data Augmentation — random crop, flip, rotation, color jitter to
+     effectively expand dataset 5-8x during training
+
+  2. Class Balancing — use weighted loss function to handle imbalance
+     between large categories (Temples: 1860) and small ones (Museums: 318)
+
+  3. Multilingual Output — generate monument descriptions in Hindi and
+     English using a fine-tuned text generation model
+
+  4. Historical Info Database — build a structured JSON database of
+     monument facts, dynasty, period, architectural style for all 12 categories
+
+  5. Mobile Compatibility — make Streamlit app responsive for mobile browsers
+     so it can be demonstrated on a smartphone camera
+
+
+================================================================================
+                              END OF REPORT
+================================================================================
