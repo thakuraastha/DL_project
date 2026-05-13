@@ -1,0 +1,436 @@
+================================================================================
+         विरासत (VIRASAT) - Indian Heritage Monument Recognition System
+                   A Deep Learning Based Full-Stack Application
+================================================================================
+
+जय भवानी, जय एकलिंग जी, जय मेवाड़ 🙏
+भारत माता की जय 🇮🇳
+
+================================================================================
+                              1. ABSTRACT
+================================================================================
+
+Virasat (विरासत) is a deep learning powered web application designed to
+recognize and provide detailed information about Indian heritage monuments.
+The system uses a MobileNetV2 convolutional neural network trained on a
+custom dataset of 19,624 images spanning 12 broad monument categories such
+as Temples, Forts, Palaces, Mughal Architecture, Buddhist and Jain Heritage,
+Colonial Heritage, UNESCO World Heritage Sites, Archaeological Sites,
+Stepwells, Ghats, Museums, and Monuments and Memorials.
+
+The trained model achieves a top-1 accuracy of 72.49% and a top-5 accuracy
+of 96.89% on the test set. The deep learning classification is further
+enhanced by integrating Groq AI (LLaMA 4 Scout vision model and LLaMA 3.3
+70B language model) to perform specific monument identification by visually
+analyzing the uploaded image and providing rich historical context.
+
+The full-stack application is built with a FastAPI backend and a React
+frontend, offering features including image-based monument recognition,
+YouTube video analysis for monument detection, an interactive heritage
+chatbot, monument comparison, a heritage quiz, virtual tour, and a travel
+planner. Virasat bridges the gap between deep learning based visual
+recognition and AI-powered knowledge delivery to promote awareness of
+India's rich cultural heritage.
+
+================================================================================
+                            2. INTRODUCTION
+================================================================================
+
+India is home to over 3,600 protected monuments and thousands of unprotected
+heritage sites spanning thousands of years of history. From the Mughal
+grandeur of the Taj Mahal to the rock-cut Buddhist caves of Ajanta and
+Ellora, from the towering Dravidian gopurams of South India to the golden
+stepwells of Gujarat, India's architectural heritage is unparalleled in its
+diversity and depth. Yet, a large portion of the population, especially
+students and young tourists, remains unaware of the historical significance
+of these monuments.
+
+Traditional approaches to monument identification rely on manual lookup,
+guidebooks, or QR codes placed at physical sites. These methods are passive
+and do not scale to the digital-first generation. With the rapid advancement
+of deep learning and computer vision, it is now possible to build systems
+that can automatically recognize monuments from photographs and deliver
+instant, rich information to the user.
+
+Virasat is built with this vision. The name itself means "heritage" or
+"legacy" in Hindi and Urdu, reflecting the project's core purpose. The
+system takes a photograph of a monument as input, runs it through a trained
+Convolutional Neural Network (CNN) to classify it into one of 12 heritage
+categories, and then uses AI vision models to pinpoint the exact monument
+within that category. The user receives historical facts, architectural
+details, visiting information, nearby monuments, and can further interact
+with a context-aware chatbot.
+
+The project is built entirely from scratch — from data collection and
+cleaning, to model training, backend API development, and frontend UI design.
+It is a complete end-to-end deep learning project with real-world deployment
+capability.
+
+================================================================================
+                          3. PROBLEM STATEMENT
+================================================================================
+
+Despite India's extraordinary heritage, the following challenges exist:
+
+3.1 Lack of Instant Recognition
+    Tourists and students visiting heritage sites or viewing photographs
+    online have no quick, automated way to identify a monument and learn
+    about it. Manual search is time-consuming and often returns generic
+    results.
+
+3.2 No Unified Heritage Intelligence Platform
+    Existing apps either focus only on navigation (Google Maps) or only on
+    text-based information (Wikipedia). There is no single platform that
+    combines visual recognition, historical knowledge, video analysis, and
+    interactive Q&A for Indian heritage.
+
+3.3 Deep Learning Gap for Indian Heritage
+    Most publicly available image classification models are trained on
+    generic datasets (ImageNet, COCO) and do not have specialized knowledge
+    of Indian monument categories. A dedicated, India-specific deep learning
+    model is needed.
+
+3.4 Coarse vs. Fine-Grained Recognition
+    Even if a model classifies an image as "Forts," it cannot distinguish
+    between Mehrangarh Fort and Chittorgarh Fort without fine-grained
+    identification. This limits the practical usefulness of broad category
+    classifiers.
+
+3.5 Video Content is Underutilized
+    Millions of YouTube videos cover Indian heritage travel, but there is no
+    tool to automatically analyze these videos, detect which monuments appear,
+    and generate a structured summary for the viewer.
+
+3.6 Objective
+    The objective of Virasat is to solve all of the above problems by building
+    a deep learning based monument recognition system that:
+    - Classifies monument images into 12 heritage categories using a CNN
+    - Identifies the specific monument using AI vision analysis
+    - Provides rich historical and visiting information
+    - Analyzes YouTube videos for monument detection
+    - Offers an interactive chatbot for heritage Q&A
+    - Presents all of this through a beautiful, accessible web interface
+
+================================================================================
+                            4. METHODOLOGY
+================================================================================
+
+The development of Virasat followed a structured pipeline divided into five
+major phases: Data Collection, Data Preprocessing, Deep Learning Model
+Design and Training, Backend API Development, and Frontend Development.
+
+------------------------------------------------------------------------
+4.1 DATA COLLECTION
+------------------------------------------------------------------------
+
+A custom dataset was built specifically for this project since no suitable
+Indian heritage monument dataset existed publicly.
+
+- Source: Images were scraped from Bing Image Search using a custom Python
+  scraper (bing_scraper.py) targeting 145 monument-specific search queries.
+
+- Raw Dataset: 145 monument-specific folders were collected covering
+  individual monuments such as Taj Mahal, Mehrangarh Fort, Ajanta Caves,
+  Konark Sun Temple, Golden Temple, and many more.
+
+- Cleaning: Duplicate images, corrupted files, non-monument images (maps,
+  diagrams, portraits), and low-resolution images were removed using
+  automated cleaning scripts (analyse_clean.py, analyse_raw.py).
+
+- Final Dataset: 19,624 clean images were retained and reorganized into
+  12 broad heritage categories to ensure sufficient samples per class for
+  effective deep learning training.
+
+  The 12 final categories are:
+    1. Archaeological_Sites
+    2. Buddhist_and_Jain_Heritage
+    3. Colonial_Heritage
+    4. Forts
+    5. Ghats_and_Riverfront
+    6. Monuments_and_Memorials
+    7. Mughal_Architecture
+    8. Museums
+    9. Palaces
+    10. Stepwells_and_Water_Heritage
+    11. Temples
+    12. UNESCO_World_Heritage
+
+------------------------------------------------------------------------
+4.2 DATA PREPROCESSING AND AUGMENTATION
+------------------------------------------------------------------------
+
+All images were preprocessed before being fed into the deep learning model:
+
+- Resizing: All images resized to 128 x 128 pixels (RGB).
+- Normalization: Pixel values scaled to [0, 1] by dividing by 255.
+- Train/Validation/Test Split: 70% training, 15% validation, 15% test.
+
+Data Augmentation was applied to the training set to improve generalization
+and reduce overfitting:
+  - Random rotation: ±15 degrees
+  - Width and height shift: ±10%
+  - Shear transformation: 10%
+  - Zoom: up to 20%
+  - Horizontal flip: enabled
+  - Brightness variation: [0.8, 1.2]
+  - Fill mode: nearest
+
+------------------------------------------------------------------------
+4.3 DEEP LEARNING MODEL ARCHITECTURE
+------------------------------------------------------------------------
+
+The core of Virasat is a Convolutional Neural Network built using Transfer
+Learning on MobileNetV2.
+
+Base Model: MobileNetV2
+  - Pre-trained on ImageNet (1.4 million images, 1000 classes)
+  - Lightweight architecture with depthwise separable convolutions
+  - Approximately 2.3 million parameters in the base
+  - Input shape: (128, 128, 3)
+  - include_top = False (custom classification head added)
+  - Pooling: Global Average Pooling
+
+Custom Classification Head (added on top of MobileNetV2):
+  - GlobalAveragePooling2D (from base model)
+  - Dense(256, activation='relu')
+  - BatchNormalization
+  - Dropout(0.4)
+  - Dense(128, activation='relu')
+  - BatchNormalization
+  - Dropout(0.3)
+  - Dense(12, activation='softmax')  [output layer, 12 classes]
+
+Total Parameters: ~3 million (trainable after fine-tuning)
+
+------------------------------------------------------------------------
+4.4 TRAINING STRATEGY (TWO-PHASE TRAINING)
+------------------------------------------------------------------------
+
+Training was conducted in two phases to maximize accuracy:
+
+PHASE 1 — Feature Extraction (Frozen Backbone):
+  - MobileNetV2 base layers frozen (weights not updated)
+  - Only the custom classification head trained
+  - Optimizer: Adam (lr = 0.001)
+  - Epochs: 20
+  - Purpose: Train the new head to learn heritage-specific features
+    without disturbing the pre-trained ImageNet weights
+  - Best Validation Accuracy: 59.89%
+
+PHASE 2 — Fine-Tuning (Unfrozen Top Layers):
+  - Top 40 layers of MobileNetV2 unfrozen and made trainable
+  - Lower learning rate used to avoid catastrophic forgetting
+  - Optimizer: Adam (lr = 0.0001)
+  - Epochs: 25
+  - Callbacks used:
+      * ModelCheckpoint — saves best model based on val_accuracy
+      * EarlyStopping — patience = 15 epochs
+      * ReduceLROnPlateau — reduces LR when val_loss plateaus
+  - Best Validation Accuracy: 73.6%
+
+Final Model saved as: models/virasat_final.keras
+
+------------------------------------------------------------------------
+4.5 AI INTEGRATION (GROQ API)
+------------------------------------------------------------------------
+
+While deep learning handles the broad category classification, two AI
+models from Groq are integrated to enhance the system:
+
+(a) LLaMA 4 Scout (Vision Model) — Specific Monument Identification:
+    After the CNN classifies the image into a broad category (e.g., "Forts"),
+    the actual image bytes are sent to LLaMA 4 Scout, a multimodal vision
+    model. It visually analyzes the image and identifies the specific
+    monument (e.g., "Mehrangarh Fort, Jodhpur") along with visual clues,
+    confidence level, and alternative possibilities.
+
+(b) LLaMA 3.3 70B (Language Model) — Historical Information and Chatbot:
+    - Generates structured historical information for the identified monument
+      including built year, builder, architectural style, dimensions, UNESCO
+      status, interesting facts, visiting hours, and entry fees.
+    - Powers the interactive chatbot that answers heritage-related questions
+      with monument context awareness and conversation history.
+    - Generates AI summaries for YouTube video analysis results.
+    - Provides nearby monument recommendations within 200km.
+
+The AI integration is a secondary enhancement layer. The primary recognition
+engine is always the deep learning CNN model.
+
+------------------------------------------------------------------------
+4.6 BACKEND API (FastAPI)
+------------------------------------------------------------------------
+
+The backend is built with FastAPI (Python) and exposes the following
+REST API endpoints:
+
+  GET  /health              — System health and model status
+  POST /predict             — Monument image classification (core DL endpoint)
+  POST /identify-specific   — Text-based specific monument identification
+  POST /chat                — Streaming chatbot (Server-Sent Events)
+  POST /process-youtube     — YouTube video monument analysis
+  GET  /monument/{name}     — Monument information retrieval
+  POST /nearby-monuments    — Nearby monuments within 200km
+  POST /compare-monuments   — Side-by-side monument comparison
+
+The /predict endpoint pipeline:
+  1. Receive uploaded image
+  2. Validate file type and size (max 15MB)
+  3. Preprocess image (resize to 128x128, normalize)
+  4. Run CNN inference → top-5 predictions with confidence scores
+  5. Send image to LLaMA 4 Scout for vision-based specific identification
+  6. If vision confidence is high/medium → use vision result
+  7. If vision confidence is low → fall back to text-based identification
+  8. Fetch historical info and nearby monuments in parallel (asyncio)
+  9. Return complete response to frontend
+
+------------------------------------------------------------------------
+4.7 YOUTUBE VIDEO ANALYSIS
+------------------------------------------------------------------------
+
+The YouTube processing pipeline uses:
+  - yt-dlp: Downloads YouTube video at low resolution
+  - OpenCV: Extracts frames at 1 FPS (max 90 frames per video)
+  - Scene Detection: Temporal smoothing to avoid duplicate detections
+  - CNN Model: Classifies each extracted frame
+  - AI Summary: Groq LLaMA generates a human-readable video summary
+  - Output: Timeline of monument appearances with timestamps and confidence
+
+------------------------------------------------------------------------
+4.8 FRONTEND (React + Vite)
+------------------------------------------------------------------------
+
+The frontend is built with React 18, Vite, and Tailwind CSS with an
+Indian heritage theme (saffron-white-green tricolor, mandala patterns,
+Om symbol animations, Sanskrit quotes).
+
+Key UI components:
+  - ImageUpload.jsx   — Drag-and-drop image upload with preview
+  - YouTubeInput.jsx  — YouTube URL input and processing
+  - Results.jsx       — Monument results with historical info display
+  - ChatBot.jsx       — Floating context-aware chatbot
+  - Header.jsx        — Sacred header with heritage blessings
+  - Footer.jsx        — Project information footer
+
+Additional feature tabs:
+  - Heritage Quiz     — Interactive quiz about Indian monuments
+  - Virtual Tour      — Guided virtual tour experience
+  - Timeline          — Historical timeline of Indian heritage
+  - Travel Planner    — Plan heritage trips with nearby monuments
+  - Monument Comparison — Side-by-side monument comparison
+
+================================================================================
+                          5. RESULTS
+================================================================================
+
+------------------------------------------------------------------------
+5.1 DEEP LEARNING MODEL PERFORMANCE
+------------------------------------------------------------------------
+
+The trained MobileNetV2 model was evaluated on the held-out test set
+(15% of 19,624 images = ~2,944 test images):
+
+  Metric                        Value
+  ─────────────────────────────────────────
+  Top-1 Test Accuracy           72.49%
+  Top-5 Test Accuracy           96.89%
+  Total Training Images         19,624
+  Number of Classes             12
+  Model Input Size              128 x 128 pixels
+  Model Architecture            MobileNetV2 + Custom Head
+  Total Parameters              ~3 million
+  Phase 1 Best Val Accuracy     59.89%
+  Phase 2 Best Val Accuracy     73.60%
+  Model File                    virasat_final.keras
+  Training Date                 May 4, 2026
+
+Key Observations:
+  - The top-5 accuracy of 96.89% means that in nearly all cases, the
+    correct monument category appears within the model's top 5 predictions.
+    This is critical because the AI vision layer then identifies the specific
+    monument from these top-5 candidates.
+  - The two-phase training strategy improved validation accuracy from
+    59.89% (Phase 1) to 73.60% (Phase 2), a gain of ~13.7 percentage points.
+  - MobileNetV2 was chosen for its balance of accuracy and inference speed,
+    achieving predictions in approximately 50ms per image on CPU.
+
+------------------------------------------------------------------------
+5.2 SYSTEM CAPABILITIES DEMONSTRATED
+------------------------------------------------------------------------
+
+(a) Image Recognition:
+    - Upload any monument photograph
+    - Receive top-5 category predictions with confidence scores
+    - Get specific monument name (e.g., "Mehrangarh Fort") via AI vision
+    - View complete historical information, facts, visiting details
+    - See similar monument recommendations
+
+(b) YouTube Video Analysis:
+    - Paste any YouTube heritage video URL
+    - System downloads, extracts frames, and classifies each frame
+    - Generates a timeline of monument appearances with timestamps
+    - AI produces a human-readable video summary
+
+(c) Interactive Chatbot:
+    - Ask any question about Indian heritage
+    - Chatbot is aware of the monument you just identified
+    - Maintains conversation history (last 10 messages)
+    - Streaming responses for real-time interaction
+
+(d) Additional Features:
+    - Nearby monuments within 200km of identified monument
+    - Monument comparison (architecture, history, significance)
+    - Heritage quiz for educational engagement
+    - Travel planner for heritage tourism
+
+------------------------------------------------------------------------
+5.3 DATASET STATISTICS
+------------------------------------------------------------------------
+
+  Total Images Collected (Raw)      : 11,369+ (145 monument folders)
+  Total Images After Augmentation   : 19,624
+  Monument Categories (Model)       : 12
+  Monument Categories (Database)    : 30+ with detailed characteristics
+  Specific Monuments in Database    : 80+ named monuments with location,
+                                      characteristics, and keywords
+
+------------------------------------------------------------------------
+5.4 TECHNOLOGY STACK SUMMARY
+------------------------------------------------------------------------
+
+  Layer               Technology
+  ─────────────────────────────────────────────────────────────────────
+  Deep Learning       TensorFlow 2.x / Keras, MobileNetV2
+  AI Integration      Groq API (LLaMA 4 Scout Vision, LLaMA 3.3 70B)
+  Backend             FastAPI (Python 3.12), Uvicorn
+  Frontend            React 18, Vite 5, Tailwind CSS, Framer Motion
+  Video Processing    yt-dlp, OpenCV
+  Image Processing    Pillow (PIL), NumPy
+  HTTP Client         Axios
+  Maps                Leaflet, React-Leaflet
+  Deployment Ready    CORS configured, .env based secrets management
+
+------------------------------------------------------------------------
+5.5 CONCLUSION
+------------------------------------------------------------------------
+
+Virasat successfully demonstrates the application of deep learning for
+Indian cultural heritage recognition. The MobileNetV2 CNN model, trained
+from scratch on a custom-built dataset of 19,624 images, achieves strong
+top-5 accuracy (96.89%) across 12 monument categories. The integration of
+Groq AI vision and language models elevates the system from a simple
+classifier to a comprehensive heritage intelligence platform.
+
+The project proves that transfer learning with domain-specific fine-tuning
+is highly effective even with a moderately sized dataset. The two-phase
+training strategy (frozen backbone followed by selective unfreezing) is
+validated as a practical approach for custom image classification tasks.
+
+Virasat is not just a technical project — it is a tribute to India's
+5,000 years of architectural and cultural legacy, making that heritage
+accessible, discoverable, and engaging for every Indian and every visitor
+to this great nation.
+
+================================================================================
+                    जय भवानी | जय एकलिंग जी | जय मेवाड़
+                         भारत माता की जय 🇮🇳
+================================================================================
