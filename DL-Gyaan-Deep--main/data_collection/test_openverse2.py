@@ -1,7 +1,8 @@
 """Test Openverse with full browser headers to bypass Cloudflare"""
+import os
 import requests
 
-API_KEY = "REDACTED_OPENVERSE_API_KEY"
+API_KEY = os.getenv('OPENVERSE_API_KEY', '')
 BASE    = "https://api.openverse.org/v1/images/"
 
 HEADERS = {

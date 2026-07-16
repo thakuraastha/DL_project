@@ -14,7 +14,7 @@ METADATA_FILE = "dataset/metadata.csv"
 WORKERS       = 10
 DELAY         = 0.3  # fast with API key
 
-API_KEY = "REDACTED_OPENVERSE_API_KEY"
+API_KEY = os.getenv('OPENVERSE_API_KEY', '')
 BASE_URL = "https://api.openverse.org/v1/images/"
 
 HEADERS = {

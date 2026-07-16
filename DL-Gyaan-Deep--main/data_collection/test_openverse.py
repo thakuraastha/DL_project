@@ -1,7 +1,8 @@
 """Test Openverse API with different auth methods"""
+import os
 import requests
 
-API_KEY = "REDACTED_OPENVERSE_API_KEY"
+API_KEY = os.getenv('OPENVERSE_API_KEY', '')
 BASE    = "https://api.openverse.org/v1/images/"
 
 print("Test 1: Bearer token")
